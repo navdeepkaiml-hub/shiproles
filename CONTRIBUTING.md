@@ -16,3 +16,5 @@ Edit role cards and routes in [catalog.mjs](skills/shiproles/scripts/catalog.mjs
 For an adapter, cite the host's current format reference and include a fixture for discovery, conflict handling and cleanup. State separately whether you tested file generation, loaded the skill in a real host or ran a worker. Keep provider credentials, private transcripts and local run records out of commits.
 
 For the website run `python3 -m http.server 8000 --bind 127.0.0.1` in this public source tree. Check the planner at a narrow width and with keyboard navigation. Share screenshots with synthetic data only.
+
+To repeat the optional browser suite, install Google Chrome and run `npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.62.1`, then `node scripts/test-site.mjs`. It uses a loopback-only server, checks five viewport widths and compares the copied and downloaded output with the CLI planner.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a portable coding-agent handoff for Codex, Claude Code, Cursor or OpenCode. Choose 31 specialist roles and 12 workflows. Preview locally in your browser.">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta property="og:title" content="ShipRoles · Switch agents. Keep the proof.">
+  <meta property="og:description" content="Try a coding-agent handoff and see how a source change invalidates a test result. Open source, MIT licensed.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://navdeepkaiml-hub.github.io/shiproles/">
+  <title>ShipRoles · Portable handoffs for coding agents</title>
+  <link rel="icon" type="image/svg+xml" href="site/mark.svg">
+  <link rel="stylesheet" href="site/styles.css">
+  <script type="module" src="site/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#planner">Skip to the planner</a>
+  <header class="shell">
+    <a href="./" class="brand"><img src="site/mark.svg" width="36" height="36" alt="">ShipRoles</a>
+    <nav aria-label="Primary">
+      <a href="#planner">Planner</a>
+      <a class="wide" href="#library">Role library</a>
+      <a class="wide" href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/docs/hosts.md">Install</a>
+      <a class="github" href="https://github.com/navdeepkaiml-hub/shiproles">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="shell hero" aria-labelledby="title">
+      <div>
+        <div class="eyebrow"><i></i> Agent Skills <span>/</span> MIT licensed</div>
+        <h1 id="title">Switch agents.<br><em>Keep the proof.</em></h1>
+        <p class="lede">Pass a task from one coding tool to another with the goal, the next owner and the tests that still hold up.</p>
+        <div class="actions"><a class="primary" href="#planner">Build a handoff <span aria-hidden="true">↓</span></a><a class="textlink" href="https://github.com/navdeepkaiml-hub/shiproles#see-it-work">Run the CLI example ↗</a></div>
+      </div>
+      <div class="simulation" aria-label="Simulated QA walkthrough">
+        <div class="demo-head"><span>Example run</span><span class="demo-count" id="demo-count">01 / 03</span></div>
+        <h2>Retry a CSV export</h2>
+        <div class="timeline" aria-label="Example workflow">
+          <span>Diagnose</span><span>Code</span><span>QA</span><span>Review</span>
+        </div>
+        <div id="console" aria-live="polite">
+          <div class="testline"><code>$ shiproles verify</code><b id="signal">Passed</b></div>
+          <p id="demo-text">The test passed. Each order appears once, in the original order.</p>
+        </div>
+        <div class="demo-action"><button id="advance">Edit after QA <span aria-hidden="true">→</span></button><span>Simulation</span></div>
+      </div>
+    </section>
+    <div class="hosts"><div class="shell">
+      <span>Codex</span><span>Claude Code</span><span>Cursor</span><span>OpenCode</span><span>Gemini CLI</span><span>Copilot</span>
+    </div></div>
+    <noscript>Enable JavaScript for the planner or read the <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/skills/shiproles/references/field-guide.md">field guide</a>.</noscript>
+    <section class="shell tools" id="planner" aria-labelledby="plan-title">
+      <div class="eyebrow"><i></i> 01 <span>/</span> Workflow planner</div>
+      <h2 id="plan-title">Build a handoff</h2>
+      <p class="sub">Choose a task, then copy the instructions into your coding tool. Your input stays in this tab.</p>
+      <div class="workspace">
+        <div class="settings">
+          <label for="track">Workflow</label><select id="track"></select>
+          <div class="line"><label for="goal">Your goal</label><button class="quiet" id="example">Use example</button></div>
+          <textarea id="goal" maxlength="500" rows="3" spellcheck="false"></textarea>
+          <label for="extra">Extra specialist</label><select id="extra"></select>
+          <fieldset>
+            <legend>Working style</legend>
+            <div class="choices">
+              <label><input type="checkbox" value="ponytail">Ponytail</label>
+              <label><input type="checkbox" value="humanizer">Humanizer</label>
+              <label><input type="checkbox" value="caveman">Caveman</label>
+            </div>
+            <p class="hint">Prefer reuse, write for people or keep updates brief. Combine any of the three.</p>
+          </fieldset>
+        </div>
+        <div class="output">
+          <div class="line"><h3>Assignment order</h3><span id="count" aria-live="polite"></span></div>
+          <ol id="steps"></ol>
+          <details id="preview"><summary>Read the full prompt</summary><pre id="prompt"></pre></details>
+          <div class="actions"><button class="primary" id="copy">Copy prompt</button><button class="secondary" id="download">Save .md</button></div>
+          <p id="notice" role="status"></p>
+        </div>
+      </div>
+      <div class="install">
+        <div><h3>Use it in a repository</h3><p>Install the skill with the Skills CLI, or <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/docs/hosts.md">generate native profiles</a>. For DeepSeek, choose a compatible host such as OpenCode.</p></div>
+        <div><button id="install" aria-label="Copy skill install command"><code>npx skills add navdeepkaiml-hub/shiproles --skill shiproles</code><span>Copy</span></button><p id="install-notice" role="status"></p></div>
+      </div>
+    </section>
+    <section class="shell tools" id="library" aria-labelledby="library-title">
+      <div class="eyebrow"><i></i> 02 <span>/</span> Role library</div>
+      <div class="line lib"><h2 id="library-title">31 specialists</h2><input id="search" type="search" aria-label="Find a role" placeholder="Find a role or task"></div>
+      <p class="sub">Open a card to see its responsibilities and the evidence it should return.</p>
+      <div id="cards"></div><p id="empty" hidden>No matching roles. Try “review” or “data”.</p>
+    </section>
+  </main>
+  <footer class="shell">
+    <a class="brand" href="./"><img src="site/mark.svg" width="26" height="26" alt="">ShipRoles</a>
+    <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/docs/research.md">Research</a>
+    <a href="https://github.com/navdeepkaiml-hub/shiproles/issues/new/choose">Feedback ↗</a>
+    <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/LICENSE">MIT</a>
+  </footer>
+</body>
+</html>
