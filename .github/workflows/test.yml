@@ -37,3 +37,25 @@ jobs:
           package-manager-cache: false
       - run: npm install --ignore-scripts --no-save --no-audit --no-fund --package-lock=false playwright-core@1.62.1
       - run: node scripts/test-site.mjs
+  skills-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check discovery and install into a disposable project
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npx --yes skills@1.11.0 add "$GITHUB_WORKSPACE" --skill shiproles -a codex --copy --yes
+          test -s .agents/skills/shiproles/SKILL.md
+          node .agents/skills/shiproles/scripts/shiproles.mjs plan fix "Reproduce a retry" --json
+          node "$GITHUB_WORKSPACE/skills/shiproles/scripts/shiproles.mjs" doctor codex

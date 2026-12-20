@@ -49,3 +49,18 @@ test('links cannot redirect generated files', {skip:process.platform === 'win32'
   linkSync(file('saved'),file('.claude/agents/shiproles-qa.md'))
   assert.match(reject('install','claude','--agents','qa'),/linked path/)
 })
+test('doctor reports drift without reading content into the report or overwriting files', t => {
+  const {run,ok,write,read,file} = project(t,false)
+  const args = ['codex,claude','--agents','fix']
+  assert.match(run(1,'doctor',...args), /0\/24 files/)
+  assert.ok(!existsSync(file('.agents')))
+  ok('install',...args)
+  assert.match(ok('doctor',...args), /^24\/24 files/)
+  const target = '.claude/agents/shiproles-reviewer.md'
+  write(target,'private local changes')
+  const result = run(1,'doctor',...args)
+  assert.match(result,/23\/24 files/)
+  assert.match(result,/Changed · .claude\/agents\/shiproles-reviewer.md/)
+  assert.doesNotMatch(result,/private local changes/)
+  assert.equal(read(target),'private local changes')
+})

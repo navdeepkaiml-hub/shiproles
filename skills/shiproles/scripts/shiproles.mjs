@@ -2,7 +2,7 @@
 import { parseArgs } from 'node:util'
 import { roles, tracks, version } from './catalog.mjs'
 import { assignment, brief, makePlan, route } from './flow.mjs'
-import { install, targets } from './install.mjs'
+import { doctor, install, targets } from './install.mjs'
 import { check, inspect, record, reopen, report, session } from './ledger.mjs'
 
 const help = `ShipRoles ${version} · Node 20+
@@ -10,6 +10,7 @@ const help = `ShipRoles ${version} · Node 20+
   shiproles role <name>                    Read one assignment
   shiproles plan <workflow> "<goal>"       Print a portable prompt, no writes
   shiproles install <targets>              Install a project skill
+  shiproles doctor <targets>               Compare installed files with this release
   shiproles remove <targets>               Remove identical installed files
   shiproles start <workflow> "<goal>"      Start a run at a Git root
   shiproles next [role]                    Print the active assignment
@@ -26,7 +27,7 @@ Targets: ${Object.keys(targets).join(', ')} (comma separated)
 Runs: --id <name> defaults to main. Plan also takes --json.`
 
 const options = {
-  list: [], role: [], plan: ['add','style','json'], install: ['agents','dry-run'], remove: ['agents','dry-run'],
+  list: [], role: [], doctor: ['agents'], plan: ['add','style','json'], install: ['agents','dry-run'], remove: ['agents','dry-run'],
   start: ['id','add','style'], next: ['id'], done: ['id'], check: ['id','label'], reopen: ['id'],
   status: ['id','json'], handoff: ['id'], verify: ['id']
 }
@@ -46,7 +47,7 @@ function main([cmd, ...args]) {
   const schema = Object.fromEntries(options[cmd].map(key =>
     [key, {type: ['json','dry-run'].includes(key) ? 'boolean' : 'string'}]))
   const {values: flags, positionals: pos} = parseArgs({args, options: schema, allowPositionals: true})
-  const count = {role: 1, plan: 2, install: 1, remove: 1, start: 2, done: 2, reopen: 2}[cmd] ?? 0
+  const count = {role: 1, doctor: 1, plan: 2, install: 1, remove: 1, start: 2, done: 2, reopen: 2}[cmd] ?? 0
   if (cmd === 'next' ? pos.length > 1 : pos.length !== count) throw Error('Wrong number of arguments. See shiproles --help')
   const [a, b] = pos
   if (cmd === 'list') return [
@@ -54,8 +55,13 @@ function main([cmd, ...args]) {
     '', 'Roles', ...Object.values(roles).map(r => r.id + ' · ' + r.purpose)
   ].join('\n')
   if (cmd === 'role') return assignment(a)
-  if (cmd === 'install' || cmd === 'remove') {
+  if (['install', 'remove', 'doctor'].includes(cmd)) {
     if (flags.agents === '') throw Error('Choose at least one agent')
+    if (cmd === 'doctor') {
+      const {total, problems} = doctor(split(a), flags.agents)
+      if (problems.length) process.exitCode = 1
+      return [String(total - problems.length) + '/' + total + ' files match ShipRoles ' + version, ...problems].join('\n')
+    }
     return install(split(a), flags.agents, {remove: cmd === 'remove', dryRun: flags['dry-run']})
   }
   const plan = ['plan','start'].includes(cmd) ? makePlan(a, b, split(flags.add), split(flags.style)) : null

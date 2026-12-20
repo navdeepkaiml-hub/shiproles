@@ -51,8 +51,7 @@ export function safePath(root, path) {
   return file
 }
 
-export function install(hosts, agentSpec, {dryRun = false, remove = false, root = process.cwd()} = {}) {
-  root = resolve(root)
+function contents(hosts, agentSpec) {
   const agents = selected(agentSpec)
   const plan = new Map()
   let native = false
@@ -68,11 +67,35 @@ export function install(hosts, agentSpec, {dryRun = false, remove = false, root 
   }
   if (!plan.size) throw Error('Choose a target')
   if (agents.length && !native) throw Error('Native profiles require codex, claude, cursor or opencode')
+  return plan
+}
+
+function matches(file, info, bytes) {
+  return info.isFile() && info.size === bytes.length && readFileSync(file).equals(bytes)
+}
+
+// Compare copies with the selected release without touching host config,
+// loading profiles, contacting providers or printing file contents.
+export function doctor(hosts, agentSpec, root = process.cwd()) {
+  const plan = contents(hosts, agentSpec)
+  const problems = []
+  for (const [path, bytes] of plan) {
+    const file = safePath(resolve(root), path)
+    const info = lstatSync(file, {throwIfNoEntry: false})
+    if (!info) problems.push('Missing · ' + path)
+    else if (!matches(file, info, bytes)) problems.push('Changed · ' + path)
+  }
+  return {total: plan.size, problems}
+}
+
+export function install(hosts, agentSpec, {dryRun = false, remove = false, root = process.cwd()} = {}) {
+  root = resolve(root)
+  const plan = contents(hosts, agentSpec)
   const pending = []
   for (const [path, bytes] of plan) {
     const file = safePath(root, path)
     const info = lstatSync(file, {throwIfNoEntry: false})
-    if (info && (!info.isFile() || info.size !== bytes.length || !readFileSync(file).equals(bytes))) {
+    if (info && !matches(file, info, bytes)) {
       throw Error('Local content differs at ' + path + '. Preserve or move it first. No changes made.')
     }
     if (remove && resolve(file).startsWith(resolve(base) + sep)) throw Error('Use an external copy to remove this skill')

@@ -1,10 +1,12 @@
 # ShipRoles
 
-**Start a fix in one coding agent. Hand it to another with the tests attached.**
+**Start a fix in one coding agent. Hand it to another with a record of what passed.**
 
 ShipRoles carries the goal, completed work and next assignment between coding tools. If a file changes after QA, the CLI marks the evidence stale. You can see why a task is blocked without reading a chat transcript.
 
-[Try the example](#see-it-work) · [Browse 31 roles](skills/shiproles/references/field-guide.md) · [Install for your tool](docs/hosts.md) · [Research notes](docs/research.md)
+[**Try the live planner**](https://navdeepkaiml-hub.github.io/shiproles/) · [Run the example](#see-it-work) · [Browse 31 roles](skills/shiproles/references/field-guide.md) · [Install for your tool](docs/hosts.md) · [Research notes](docs/research.md)
+
+[![Tests](https://github.com/navdeepkaiml-hub/shiproles/actions/workflows/test.yml/badge.svg)](https://github.com/navdeepkaiml-hub/shiproles/actions/workflows/test.yml)
 
 ## See it work
 
@@ -44,6 +46,7 @@ For **native subagents**, run the built-in installer from a separate checkout. [
 ```sh
 node ../shiproles/skills/shiproles/scripts/shiproles.mjs install codex,claude --agents fix --dry-run
 node ../shiproles/skills/shiproles/scripts/shiproles.mjs install codex,claude --agents fix
+node ../shiproles/skills/shiproles/scripts/shiproles.mjs doctor codex,claude --agents fix
 ```
 
 Codex, Claude Code, Cursor and OpenCode have profile generators. Gemini CLI and GitHub Copilot use the portable skill. DeepSeek works through a compatible provider setup such as OpenCode. The host decides whether it can launch a worker. You can also paste a generated plan into a chat tool.

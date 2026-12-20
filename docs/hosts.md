@@ -26,6 +26,16 @@ Change the comma-separated targets as needed. Without `--agents` only the skill 
 
 For **DeepSeek**, configure a compatible host separately using the provider’s [OpenCode integration](https://api-docs.deepseek.com/quick_start/agent_integrations/opencode/) or [Claude Code integration](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/), then select that host. Keep provider keys out of prompts, profiles, CLI arguments and run notes. In a chat-only tool, paste the output of `plan` and carry a redacted handoff manually.
 
+## Check the installed copies
+
+Run this from the target project using the separate checkout, with the same hosts and profiles as the install.
+
+```sh
+node ../shiproles-kit/skills/shiproles/scripts/shiproles.mjs doctor codex,claude --agents fix
+```
+
+A clean result is `24/24 files match ShipRoles 0.1.0`. Missing or changed files produce a list of paths and exit code 1. A linked or unsupported path returns 2. The checker only compares specified files and never runs the profiles. It is intended for the built-in installer. If you use another manager, check its lockfile and discovery rules.
+
 ## Confirm discovery
 
 1. Use a disposable project. Inspect the preview and install for one host. Start a fresh session in the trusted project.
