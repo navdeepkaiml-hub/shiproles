@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" role="img" aria-labelledby="title desc">
+  <title id="title">How a fix moves between agents</title>
+  <desc id="desc">Reproduce, code, test, review and verify. A failed test sends the task back to the coder. A source edit requires another QA pass.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2=".5">
+      <stop stop-color="#141829"/>
+      <stop offset="1" stop-color="#202146"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#9f9df6" opacity=".22"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="300" rx="24" fill="url(#night)"/>
+  <rect width="1080" height="300" rx="24" fill="url(#grid)"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+    <path stroke="#b8b3ff" d="M220 150h42m-11-10 11 10-11 10M422 150h43m-11-10 11 10-11 10M608 150h48m-11-10 11 10-11 10"/>
+    <path stroke="#96efcb" d="M825 150h37m-11-10 11 10-11 10"/>
+    <path stroke="#ffae9c" d="M540 98V80q0-20-20-20H366q-20 0-20 20v10m-10-10 10 10 10-10"/>
+    <path stroke="#f9cf78" d="M745 202v18q0 20-20 20H560q-20 0-20-20v-10m-10 10 10-10 10 10"/>
+  </g>
+  <g fill="#2a2e51" stroke="#787fb5" stroke-width="2">
+    <rect x="26" y="98" width="194" height="104" rx="20"/>
+    <rect x="270" y="98" width="152" height="104" rx="20"/>
+    <rect x="473" y="98" width="135" height="104" rx="20" fill="#5143bd" stroke="#b2a9ff"/>
+    <rect x="664" y="98" width="161" height="104" rx="20"/>
+    <rect x="870" y="98" width="182" height="104" rx="20" fill="#193d41" stroke="#92e4ca"/>
+  </g>
+  <g fill="none" stroke="#c4c0ff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="119" cy="129" r="12"/>
+    <path d="M128 138l11 11M337 122l-11 11 11 11m18-22 11 11-11 11m-5-25-8 28"/>
+    <path d="M533 116h14m-12 0v12l-10 16q-2 5 3 5h24q5 0 3-5l-10-16v-12m-14 20h18" stroke="white"/>
+    <path d="M724 133q21-29 42 0-21 29-42 0Z"/>
+    <circle cx="745" cy="133" r="6"/>
+    <circle cx="961" cy="133" r="17" stroke="#a8f2d6"/>
+    <path d="M953 133l6 6 10-12" stroke="#a8f2d6"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="white">
+    <text x="123" y="183">Reproduce</text>
+    <text x="346" y="183">Code</text>
+    <text x="540" y="183">QA</text>
+    <text x="745" y="183">Review</text>
+    <text x="961" y="183" fill="#b3f6d9">Verified</text>
+    <text x="443" y="46" font-size="25" fill="#ffb7a7">Test failed</text>
+    <text x="643" y="277" font-size="25" fill="#f9d38c">Source edited</text>
+  </g>
+</svg>

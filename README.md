@@ -13,7 +13,7 @@
   <a href="https://github.com/navdeepkaiml-hub/shiproles/issues"><img src="https://img.shields.io/github/issues/navdeepkaiml-hub/shiproles?label=issues&amp;labelColor=252942&amp;color=3268B0" alt="Open issues"></a>
   <a href="https://github.com/navdeepkaiml-hub/shiproles/pulls"><img src="https://img.shields.io/github/issues-pr/navdeepkaiml-hub/shiproles?label=PRs&amp;labelColor=252942&amp;color=24754F" alt="Open pull requests"></a>
   <a href="https://github.com/navdeepkaiml-hub/shiproles/graphs/contributors"><img src="https://img.shields.io/github/contributors/navdeepkaiml-hub/shiproles?labelColor=252942&amp;color=6456D6" alt="GitHub contributors"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/commits/main/"><img src="https://img.shields.io/github/repo-size/navdeepkaiml-hub/shiproles?label=size&amp;labelColor=252942&amp;color=3268B0" alt="GitHub repository size"></a>
+  <a href="https://github.com/navdeepkaiml-hub/shiproles/commits/main/"><img src="https://img.shields.io/github/commit-activity/t/navdeepkaiml-hub/shiproles?label=commits&amp;labelColor=252942&amp;color=3268B0" alt="GitHub commit count"></a>
 </p>
 
 <p align="center">
@@ -70,15 +70,9 @@ node examples/retry.mjs
 
 ### How a fix moves between agents
 
-```mermaid
-flowchart LR
-    A["🔎 Reproduce"] --> B["🛠️ Code"]
-    B --> C{"QA passes?"}
-    C -->|No| B
-    C -->|Yes| D["Review"]
-    D -->|Source edited| C
-    D -->|Evidence current| E["Verified"]
-```
+<img src="docs/assets/fix-workflow.svg" width="100%" alt="Reproduce the bug, write a patch, run QA and review the result before verification. Failed tests send the work back to the coder. Source edits require another QA pass.">
+
+If a test fails, use `reopen coder` to send the failure back with a note. If the source changes after review, rerun `check` and repeat QA and review before calling `verify`.
 
 The CLI records a check only against the files it observed. A passing command cannot prove coverage or independent review. Ignored dependencies and external services can change outside the snapshot. [Read the verification limits](docs/runs.md#what-the-commands-guarantee).
 
