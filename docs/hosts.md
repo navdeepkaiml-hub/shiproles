@@ -36,6 +36,24 @@ node ../shiproles-kit/skills/shiproles/scripts/shiproles.mjs doctor codex,claude
 
 A clean result is `24/24 files match ShipRoles 0.1.0`. Missing or changed files produce a list of paths and exit code 1. A linked or unsupported path returns 2. The checker only compares specified files and never runs the profiles. It is intended for the built-in installer. If you use another manager, check its lockfile and discovery rules.
 
+## Test Codex discovery locally
+
+With Codex CLI, Git and Node.js 20+ on your PATH, run this from a ShipRoles checkout.
+
+```sh
+node scripts/check-codex.mjs
+```
+
+The [discovery script](../scripts/check-codex.mjs) creates a temporary Git project and an isolated Codex home. It installs the skill and the four fix profiles, then asks the [Codex app server](https://developers.openai.com/codex/app-server) for `skills/list` over standard input. It checks that exactly one enabled `shiproles` entry points to the expected project file. It never starts a conversation, passes a provider token or requests a model turn. It removes the disposable directories on exit.
+
+On Linux with Codex CLI 0.172.0-alpha.2 and Node 24.24.0, the check returned the following result for the v0.1.0 skill.
+
+```text
+PASS · shiproles · enabled · repo scope · 0 discovery errors
+```
+
+Some Codex builds warn about skipping helper aliases under a temporary path. This discovery test does not use those helpers. A pass verifies skill discovery only. Check native delegation separately in your host.
+
 ## Confirm discovery
 
 1. Use a disposable project. Inspect the preview and install for one host. Start a fresh session in the trusted project.
@@ -43,7 +61,7 @@ A clean result is `24/24 files match ShipRoles 0.1.0`. Missing or changed files 
 3. With a native profile installed, ask the host to delegate only the reproduction step to `shiproles-diagnostician`. Check the host execution trace. A self-described role in a reply is insufficient evidence of delegation.
 4. Start a tracked run in the same working tree and inspect `next` from the second tool. Local ledgers do not sync to another computer. For a different checkout use a redacted handoff and rerun tests there.
 
-The automated tests exercise generated files, the installed CLI and handoff behavior. Live host discovery and model performance require separate, versioned tests. Compatibility imports can expose a profile twice when several hosts are installed. Prefer a single native target if that happens. A host may restrict loading based on project trust, available tools or version.
+The automated tests exercise generated files, the installed CLI and handoff behavior. The optional Codex check covers project discovery. Other hosts and model behavior need separate, versioned tests. Compatibility imports can expose a profile twice when several hosts are installed. Prefer a single native target if that happens. A host may restrict loading based on project trust, available tools or version.
 
 ## Remove or upgrade
 

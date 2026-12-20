@@ -86,6 +86,6 @@ node "$cli" handoff
 
 ## Contribute
 
-Try a [host discovery check](docs/hosts.md#confirm-discovery), [report a bug](https://github.com/navdeepkaiml-hub/shiproles/issues/new?template=bug.yml) or [contribute a test](CONTRIBUTING.md). The CLI has zero runtime package dependencies. Run `npm test` locally.
+Run the [Codex discovery check](docs/hosts.md#test-codex-discovery-locally) without a model call, try [another host](docs/hosts.md#confirm-discovery), [report a bug](https://github.com/navdeepkaiml-hub/shiproles/issues/new?template=bug.yml) or [contribute a test](CONTRIBUTING.md). The CLI has zero runtime package dependencies. Run `npm test` locally.
 
 [MIT license](LICENSE) · Built by [Navdeep Kumar](https://github.com/navdeepkaiml-hub)
