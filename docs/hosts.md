@@ -68,3 +68,28 @@ The automated tests exercise generated files, the installed CLI and handoff beha
 Run the external clone's CLI with `remove`, the same target list and the same `--agents` selection. Preview with `--dry-run`. Removal only touches files identical to that version. Empty directories and task evidence remain. Make a backup of local edits before moving any conflicting file. For an upgrade use the old version for removal, then install the new one.
 
 The shared `.agents` skill is one physical copy. Removing it affects all hosts that use that path. Keep the full target list together. Do not combine the built-in installer and another skill manager for the same destination. A manager that creates symbolic links owns their lifecycle.
+
+### Upgrade a v0.1.0 project without losing the run
+
+This example uses the built-in installer with `codex,claude --agents fix`. It moves from [v0.1.0](https://github.com/navdeepkaiml-hub/shiproles/releases/tag/v0.1.0) to [e6e76db](https://github.com/navdeepkaiml-hub/shiproles/commit/e6e76db564128b4eed1d462583ace2caf8230bc2), which includes the QA fixes for large test outputs and unstaged changes between files and directories. Both CLIs print `0.1.0`, so keep the Git revision with your installation notes. If you used the Skills CLI, use that manager for updates instead.
+
+Keep two reviewed checkouts alongside your project, one at each revision. From the project root in a POSIX shell, check the original installation and preview removal.
+
+```sh
+old=../shiproles-v0.1.0/skills/shiproles/scripts/shiproles.mjs
+new=../shiproles-e6e76db/skills/shiproles/scripts/shiproles.mjs
+node "$old" doctor codex,claude --agents fix &&
+  node "$old" remove codex,claude --agents fix --dry-run
+```
+
+Expect 24 matching files and 24 paths in the preview. Stop if the paths differ from your installation or the old checker reports changes. Preserve local edits before proceeding. The new checker will initially match only 22 files because both installed copies of `scripts/ledger.mjs` changed.
+
+```sh
+node "$old" remove codex,claude --agents fix &&
+  node "$new" install codex,claude --agents fix &&
+  node "$new" doctor codex,claude --agents fix
+```
+
+The new checker should now match all 24 files. To roll back a completed upgrade, repeat the checks and commands with the two path assignments swapped. The installer leaves `.shiproles/` intact.
+
+**Recheck the run.** With Git-visible skill files, the upgrade makes the previous result stale. With ignored, untracked skill files, the same result can still show as passed. In either case, [rerun the suite and record fresh QA and review](runs.md) before relying on a completed fix. Use the same `--id` throughout if you named the run.
