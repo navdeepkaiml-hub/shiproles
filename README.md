@@ -60,7 +60,7 @@ A customer retries an export. Order `8` appears twice. The coder removes duplica
 | 🔴 Rerun the test | `2, 8` | The ordering assertion fails |
 | 🟢 Remove the sort and retest | `8, 2` | The corrected version passes |
 
-Run the [working example](examples/retry.mjs) in a temporary Git project. It needs no API key and makes no model calls.
+Run the [working example](examples/retry.mjs) with Node.js 20+ and Git. It installs ShipRoles in a temporary project, records the fix through the Claude Code copy (`.claude`) and runs QA through the Codex copy (`.agents`). Both copies read the same test results. The script removes the project on exit. It calls neither coding host and needs no API key.
 
 ```sh
 git clone https://github.com/navdeepkaiml-hub/shiproles.git
