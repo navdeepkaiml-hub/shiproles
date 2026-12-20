@@ -166,8 +166,12 @@ export function check(s, args, label, persist) {
   const run = spawnSync(args[0], args.slice(1), {shell: false, stdio: 'inherit', timeout: 15 * 60 * 1000})
   s.test.exit = run.status ?? -1
   s.test.status = 'fail'
-  if (run.status === 0 && fingerprint() === tree) s.test.status = 'pass'
-  persist(s)
+  try {
+    if (!run.error && run.status === 0 && fingerprint() === tree) s.test.status = 'pass'
+  } finally {
+    // The command has ended even if the new tree cannot be fingerprinted.
+    persist(s)
+  }
   if (run.error) throw Error('Check could not finish (' + run.error.code + ')')
   if (s.test.status !== 'pass') throw Error(run.status === 0 ? 'Files changed during the check. Rerun on a stable tree.' : 'Check failed, exit ' + s.test.exit)
 }
