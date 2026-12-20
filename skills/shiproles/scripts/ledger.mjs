@@ -26,7 +26,8 @@ export function fingerprint() {
   const files = [...new Set(decoded.split('\0').filter(s => s && !s.startsWith('.shiproles/')))].sort()
   const digest = createHash('sha256')
   let size = 0
-  for (const name of files) {
+  let gitlinks
+  source: for (const name of files) {
     const parts = name.split('/')
     if (parts.includes('..') || !resolve(name).startsWith(resolve('.') + (process.platform === 'win32' ? '\\' : '/'))) {
       throw Error('Unexpected Git path')
@@ -34,10 +35,21 @@ export function fingerprint() {
     let parent = '.'
     for (const part of parts.slice(0, -1)) {
       parent = join(parent, part)
-      if (lstatSync(parent, {throwIfNoEntry: false})?.isSymbolicLink()) throw Error('Linked source directory')
+      const info = lstatSync(parent, {throwIfNoEntry: false})
+      if (info?.isSymbolicLink()) throw Error('Linked source directory')
+      // A replacement file has its own entry. Its old children are gone.
+      if (!info || info.isFile()) continue source
     }
     const stat = lstatSync(name, {throwIfNoEntry: false})
     if (!stat) continue // Deleted tracked file
+    if (stat.isDirectory() && !name.endsWith('/')) {
+      // Git still lists the old file until staging. Its new children are
+      // listed separately. Never skip a submodule or a nested repo (dir/).
+      gitlinks ??= new Set(git(['ls-files','--stage','-z']).toString().split('\0')
+        .filter(entry => entry.startsWith('160000 '))
+        .map(entry => entry.slice(entry.indexOf('\t') + 1)))
+      if (!gitlinks.has(name) && !lstatSync(join(name,'.git'), {throwIfNoEntry: false})) continue
+    }
     if (!stat.isFile() && !stat.isSymbolicLink()) throw Error('Unsupported source or submodule ' + JSON.stringify(name))
     size += stat.size
     if (stat.size > 64 * 1024 * 1024 || size > 512 * 1024 * 1024) throw Error('Tree exceeds 64 MiB/file or 512 MiB total. Use plan instead.')
