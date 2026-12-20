@@ -1,0 +1,26 @@
+name: Reproducible bug
+description: Report a CLI issue or a host that could not load its files.
+body:
+  - type: markdown
+    attributes:
+      value: Remove private paths, tokens and task notes. Report sensitive issues privately.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Environment
+      description: OS, Node version, Git version, host and version, ShipRoles tag or commit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction in a disposable project
+      description: Include the smallest input and the commands you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

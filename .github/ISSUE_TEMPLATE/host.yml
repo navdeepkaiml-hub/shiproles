@@ -1,0 +1,30 @@
+name: Host compatibility report
+description: Share a versioned, reproducible host discovery result.
+body:
+  - type: input
+    id: host
+    attributes:
+      label: Tool, version and OS
+    validations:
+      required: true
+  - type: textarea
+    id: procedure
+    attributes:
+      label: Installation and invocation
+      description: Include the ShipRoles tag, host settings that affect discovery and a public example prompt.
+    validations:
+      required: true
+  - type: checkboxes
+    id: observed
+    attributes:
+      label: What did you observe?
+      options:
+        - label: The host found the skill.
+        - label: The host found the requested native profile.
+        - label: A worker actually ran and returned evidence.
+        - label: The handoff reached a second tool successfully.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Redacted evidence or errors
+      description: Omit credentials, private files and real customer data.

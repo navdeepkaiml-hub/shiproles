@@ -1,0 +1,17 @@
+{
+  "name": "shiproles",
+  "version": "0.1.0",
+  "description": "Carry a coding task and its test evidence between AI coding tools",
+  "license": "MIT",
+  "repository": "github:navdeepkaiml-hub/shiproles",
+  "homepage": "https://navdeepkaiml-hub.github.io/shiproles/",
+  "type": "module",
+  "bin": { "shiproles": "skills/shiproles/scripts/shiproles.mjs" },
+  "files": ["skills/shiproles", "LICENSE", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "guide": "node scripts/guide.mjs"
+  },
+  "keywords": ["agent-skills", "coding-agents", "multi-agent", "codex", "claude-code", "cursor", "opencode", "handoff"]
+}
