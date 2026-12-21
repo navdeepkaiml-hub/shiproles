@@ -70,9 +70,11 @@ em{font-family:Georgia,"Times New Roman",serif;color:var(--blue);font-weight:400
 .settings,.output,.install{border:1px solid var(--line);border-radius:16px;padding:clamp(22px,3vw,36px);min-width:0}
 .output{background:white}
 .settings{background:#f0f0ea}
-select,textarea,#search{background:white;border:1px solid #c7cac4;border-radius:8px;width:100%;padding:12px;display:block}
+select,textarea,#search,#required{background:white;border:1px solid #c7cac4;border-radius:8px;width:100%;padding:12px;display:block}
 select,textarea{margin:8px 0 21px;resize:vertical}
 textarea{min-height:102px}
+#required{margin:8px 0}
+#check-field{margin-bottom:21px}
 label,legend,.quiet,summary{font-size:.94rem;font-weight:600}
 .quiet{font-size:.82rem;color:var(--blue)}
 .quiet:hover{text-decoration:underline}

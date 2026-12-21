@@ -10,14 +10,14 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://navdeepkaiml-hub.github.io/shiproles/">
   <title>ShipRoles · Portable handoffs for coding agents</title>
-  <link rel="icon" type="image/svg+xml" href="site/mark.svg">
+  <link rel="icon" type="image/png" href="site/shiproles.png">
   <link rel="stylesheet" href="site/styles.css">
   <script type="module" src="site/app.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#planner">Skip to the planner</a>
   <header class="shell">
-    <a href="./" class="brand"><img src="site/mark.svg" width="36" height="36" alt="">ShipRoles</a>
+    <a href="./" class="brand"><img src="site/shiproles.png" width="42" height="42" alt="">ShipRoles</a>
     <nav aria-label="Primary">
       <a href="#planner">Planner</a>
       <a class="wide" href="#library">Role library</a>
@@ -60,6 +60,11 @@
           <div class="line"><label for="goal">Your goal</label><button class="quiet" id="example">Use example</button></div>
           <textarea id="goal" maxlength="500" rows="3" spellcheck="false"></textarea>
           <label for="extra">Extra specialist</label><select id="extra"></select>
+          <div id="check-field">
+            <label for="required">Required QA checks (optional)</label>
+            <input id="required" placeholder="syntax, retry" maxlength="543" spellcheck="false" autocapitalize="none" aria-describedby="check-hint">
+            <p class="hint" id="check-hint">Separate names with commas. Each check must pass on the same source version.</p>
+          </div>
           <fieldset>
             <legend>Working style</legend>
             <div class="choices">
@@ -91,7 +96,7 @@
     </section>
   </main>
   <footer class="shell">
-    <a class="brand" href="./"><img src="site/mark.svg" width="26" height="26" alt="">ShipRoles</a>
+    <a class="brand" href="./"><img src="site/shiproles.png" width="26" height="26" alt="">ShipRoles</a>
     <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/docs/research.md">Research</a>
     <a href="https://github.com/navdeepkaiml-hub/shiproles/issues/new/choose">Feedback ↗</a>
     <a href="https://github.com/navdeepkaiml-hub/shiproles/blob/main/LICENSE">MIT</a>

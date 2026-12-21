@@ -28,8 +28,10 @@ el('advance').addEventListener('click', () => {
 
 for (const t of Object.values(tracks)) el('track').add(new Option(t.name, t.id))
 const current = () => tracks[el('track').value]
+const activeWorkflowHasQA = () => current().stages.flat().includes('qa')
 function refreshOptions() {
   const active = new Set([...current().stages.flat(), 'qa','release','reviewer'])
+  el('check-field').hidden = !activeWorkflowHasQA()
   el('extra').replaceChildren(new Option('Use the default team',''))
   for (const r of Object.values(roles)) {
     if (!active.has(r.id)) el('extra').add(new Option(r.title,r.id))
@@ -41,13 +43,15 @@ function update() {
   const style = Array.from(choices).filter(x => x.checked).map(x => x.value)
   const goal = el('goal').value.replace(/\s+/g,' ').trim()
   const t = current()
+  const checks = el('required').value.trim()
+  const required = checks && activeWorkflowHasQA() ? checks.split(',').map(x => x.trim()) : undefined
   let plan
-  try { plan = makePlan(t.id, goal, extra ? [extra] : [], style) }
-  catch {
+  try { plan = makePlan(t.id, goal, extra ? [extra] : [], style, required) }
+  catch (error) {
     el('steps').replaceChildren()
     el('count').textContent = ''
     el('prompt').textContent = ''
-    el('notice').textContent = 'Enter a goal using printable text to create a prompt.'
+    el('notice').textContent = error.message
     el('copy').disabled = el('download').disabled = true
     return
   }
@@ -74,6 +78,7 @@ el('track').addEventListener('change', () => {
 })
 el('example').addEventListener('click', () => { el('goal').value = current().example; update() })
 el('goal').addEventListener('input', update)
+el('required').addEventListener('input', update)
 el('extra').addEventListener('change', update)
 for (const item of choices) item.addEventListener('change',update)
 

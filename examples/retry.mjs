@@ -20,7 +20,8 @@ function run(cli, expected, ...args) {
 // Invoke the installed scripts directly. Neither coding host is launched.
 const claudeCopy = (...args) => run(claudePath, 0, ...args)
 const codexCopy = (...args) => run(codexPath, 0, ...args)
-const suite = ['check','--label','retry regression','--', process.execPath, 'retry.mjs']
+const syntax = ['check','--label','syntax','--',process.execPath,'--check','export.mjs']
+const suite = ['check','--label','retry','--', process.execPath, 'retry.mjs']
 const source = join(cwd,'export.mjs')
 
 try {
@@ -35,7 +36,7 @@ try {
     "assert.deepEqual(exportIds([]), [])",
     "assert.deepEqual(exportIds([0, 1]), [0, 1])"
   ].join('\n'))
-  console.log(claudeCopy('start','fix','Remove duplicate export IDs while preserving first-seen order.'))
+  console.log(claudeCopy('start','fix','Remove duplicate export IDs while preserving first-seen order.','--require','syntax,retry'))
   const before = spawnSync(process.execPath,['retry.mjs'],{cwd,encoding:'utf8'})
   assert.match(before.stderr, /AssertionError/)
   console.log('1. Reproduced · retry returns [8, 2, 8]')
@@ -43,10 +44,13 @@ try {
   writeFileSync(source,'export const exportIds = ids => [...new Set(ids)]\n')
   const note = 'Deduplicate IDs in export.mjs using insertion order.'
   claudeCopy('done','coder',note)
+  claudeCopy(...syntax)
   const handoff = codexCopy('handoff')
   assert.ok(handoff.includes(note))
   assert.match(handoff, /^Next · qa$/m)
-  console.log('2. Handoff · .claude → .agents · coder note received · Next · qa')
+  assert.match(handoff,/syntax · pass/)
+  assert.match(handoff,/retry · pending/)
+  console.log('2. Handoff · .claude → .agents · syntax passed · retry pending')
   codexCopy(...suite)
   codexCopy('done','qa','node retry.mjs passed retry, empty and distinct IDs.')
   claudeCopy('done','reviewer','Scripted self-review. Set keeps the first occurrence for these numeric IDs.')
@@ -54,15 +58,18 @@ try {
   writeFileSync(source,'export const exportIds = ids => [...new Set(ids)].sort()\n')
   assert.match(run(claudePath,1,'verify'), /stale/)
   console.log('4. Edited after QA · stale evidence blocked')
+  claudeCopy(...syntax)
   assert.match(run(codexPath,2,...suite),/Check failed/)
   const failed = JSON.parse(claudeCopy('status','--json'))
   assert.equal(failed.result, 'fail')
+  assert.deepEqual(failed.checkResults,{syntax:'pass',retry:'fail'})
   assert.deepEqual(failed.next, ['qa'])
   assert.ok(!failed.notes.qa && !failed.notes.reviewer)
   console.log('5. Reran tests · sorting broke order, check failed')
   claudeCopy('reopen','coder','Preserve original ID order')
   writeFileSync(source,'export const exportIds = ids => [...new Set(ids)]\n')
   claudeCopy('done','coder','Removed sort from export.mjs.')
+  claudeCopy(...syntax)
   codexCopy(...suite)
   codexCopy('done','qa','All three assertions passed after removing sort.')
   claudeCopy('done','reviewer','Scripted self-review. No ordering change remains.')

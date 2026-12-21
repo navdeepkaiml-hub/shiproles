@@ -7,13 +7,13 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { makePlan, brief } from '../skills/shiproles/scripts/flow.mjs'
 
-const mime = {mjs: 'text/javascript', css:'text/css', svg:'image/svg+xml', html:'text/html'}
-const routes = new Set(['/index.html','/site/styles.css','/site/mark.svg','/site/app.mjs',
+const mime = {mjs: 'text/javascript', css:'text/css', png:'image/png', html:'text/html'}
+const routes = new Set(['/index.html','/site/styles.css','/site/shiproles.png','/site/app.mjs',
   '/skills/shiproles/scripts/catalog.mjs','/skills/shiproles/scripts/flow.mjs'])
 const server = createServer((req,res) => {
   const path = req.url === '/' ? '/index.html' : req.url
   if (!routes.has(path)) { res.writeHead(404).end(); return }
-  res.setHeader('Content-Type', mime[path.split('.').at(-1)] + '; charset=utf-8')
+  res.setHeader('Content-Type', mime[path.split('.').at(-1)])
   res.end(readFileSync(new URL('..' + path, import.meta.url)))
 })
 server.listen(0,'127.0.0.1')
@@ -58,6 +58,17 @@ try {
     const file = await pending
     assert.equal(file.suggestedFilename(),'shiproles-ship.md')
     assert.equal(readFileSync(await file.path(),'utf8'),copied+'\n')
+    await by('required').fill('syntax, syntax')
+    assert.equal(await by('copy').isDisabled(),true)
+    assert.equal(await by('download').isDisabled(),true)
+    await by('required').fill('syntax, retry')
+    assert.equal(await by('prompt').textContent(),brief(makePlan('ship',goal,['privacy'],['caveman'],['syntax','retry'])))
+    await by('track').selectOption('discover')
+    assert.ok(await by('required').isHidden())
+    assert.doesNotMatch(await by('prompt').textContent(),/Required QA checks/)
+    await by('track').selectOption('fix')
+    assert.match(await by('prompt').textContent(),/syntax, retry/)
+    await overflow()
     await by('goal').fill('   ')
     assert.equal(await by('copy').isDisabled(),true)
     await by('example').click()

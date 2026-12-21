@@ -1,5 +1,5 @@
 // Shared by the CLI and the static planner. No model or network access.
-export const version = '0.1.0'
+export const version = '0.2.0'
 const cards = [
   ['planner', 'Product planner', 'Turn a goal into a small, testable outcome.',
     'Identify one user, the action they cannot finish and their starting state. Write a happy path and a failure path with observable results. Mark one explicit non-goal and a stopping rule.',
