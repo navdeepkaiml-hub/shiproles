@@ -34,7 +34,7 @@ Run this from the target project using the separate checkout, with the same host
 node ../shiproles-kit/skills/shiproles/scripts/shiproles.mjs doctor codex,claude --agents fix
 ```
 
-A clean result is `24/24 files match ShipRoles 0.1.0`. Missing or changed files produce a list of paths and exit code 1. A linked or unsupported path returns 2. The checker only compares specified files and never runs the profiles. It is intended for the built-in installer. If you use another manager, check its lockfile and discovery rules.
+A clean result is `24/24 files match ShipRoles 0.2.0`. Missing or changed files produce a list of paths and exit code 1. A linked or unsupported path returns 2. The checker only compares specified files and never runs the profiles. It is intended for the built-in installer. If you use another manager, check its lockfile and discovery rules.
 
 ## Test Codex discovery locally
 
@@ -69,7 +69,13 @@ Run the external clone's CLI with `remove`, the same target list and the same `-
 
 The shared `.agents` skill is one physical copy. Removing it affects all hosts that use that path. Keep the full target list together. Do not combine the built-in installer and another skill manager for the same destination. A manager that creates symbolic links owns their lifecycle.
 
-### Upgrade a v0.1.0 project without losing the run
+### Moving to 0.2.0
+
+Upgrade all installed copies together. The 0.2.0 CLI can continue a 0.1.0 run and preserves its original format. Start a new run with a fresh ID for [multiple required checks](runs.md#require-several-checks). Older CLIs cannot read new 0.2.0 runs.
+
+For built-in installs follow the sequence below with `new` pointing to your reviewed 0.2.0 checkout. The number of files that differ before installation depends on the revision. Always verify both copies after upgrading.
+
+### Historical example for two 0.1.0 revisions
 
 This example uses the built-in installer with `codex,claude --agents fix`. It moves from [v0.1.0](https://github.com/navdeepkaiml-hub/shiproles/releases/tag/v0.1.0) to [e6e76db](https://github.com/navdeepkaiml-hub/shiproles/commit/e6e76db564128b4eed1d462583ace2caf8230bc2), which includes the QA fixes for large test outputs and unstaged changes between files and directories. Both CLIs print `0.1.0`, so keep the Git revision with your installation notes. If you used the Skills CLI, use that manager for updates instead.
 

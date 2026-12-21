@@ -60,7 +60,9 @@ export function fingerprint() {
 }
 
 function validate(s) {
-  const p = makePlan(s.track, s.goal, s.add, s.style)
+  const p = makePlan(s.track, s.goal, s.add, s.style, s.requiredChecks)
+  // Single-check runs keep their original format for older installed copies.
+  if (s.version === '0.1.0' && !p.requiredChecks) p.version = s.version
   for (const key of Object.keys(p)) {
     if (JSON.stringify(p[key]) !== JSON.stringify(s[key])) throw Error('Invalid or incompatible run. Check ' + key)
   }
@@ -75,16 +77,35 @@ function validate(s) {
     clean(value, 'Evidence')
   }
   if (s.rework !== null) clean(s.rework, 'Reason')
-  if (s.test !== null) {
-    if (!allowed.has('qa') || !['running', 'fail', 'pass'].includes(s.test.status) ||
-        !/^[a-f0-9]{64}$/.test(s.test.tree) || typeof s.test.tree !== 'string' ||
-        !Number.isSafeInteger(s.test.exit) || (s.test.status === 'pass' && s.test.exit !== 0)) {
-      throw Error('Invalid check evidence')
+  if (p.requiredChecks) {
+    if (s.test !== null || !s.checks || typeof s.checks !== 'object' || Array.isArray(s.checks)) {
+      throw Error('Invalid check collection')
     }
-    clean(s.test.label, 'Check label', 100)
-    clean(s.test.time, 'Check time', 40)
+    for (const [name, test] of Object.entries(s.checks)) {
+      if (!p.requiredChecks.includes(name) || test?.label !== name) throw Error('Unexpected check evidence')
+      validateTest(test, allowed)
+    }
+    if (s.notes.qa) {
+      const tree = s.checks[p.requiredChecks[0]]?.tree
+      if (p.requiredChecks.some(name => s.checks[name]?.status !== 'pass' || s.checks[name].tree !== tree)) {
+        throw Error('Missing successful checks')
+      }
+    }
+  } else {
+    if (Object.hasOwn(s, 'checks')) throw Error('Unexpected check collection')
+    if (s.test !== null) validateTest(s.test, allowed)
+    if (s.notes.qa && s.test?.status !== 'pass') throw Error('Missing successful check')
   }
-  if (s.notes.qa && s.test?.status !== 'pass') throw Error('Missing successful check')
+}
+
+function validateTest(test, allowed) {
+  if (!allowed.has('qa') || !['running', 'fail', 'pass'].includes(test?.status) ||
+      typeof test.tree !== 'string' || !/^[a-f0-9]{64}$/.test(test.tree) ||
+      !Number.isSafeInteger(test.exit) || (test.status === 'pass' && test.exit !== 0)) {
+    throw Error('Invalid check evidence')
+  }
+  clean(test.label, 'Check label', 100)
+  clean(test.time, 'Check time', 40)
 }
 
 function save(path, s) {
@@ -145,18 +166,35 @@ function firstOpen(s) {
 }
 
 export function inspect(s) {
-  let result = s.test?.status ?? (s.stages.flat().includes('qa') ? 'pending' : 'manual')
-  if (result === 'pass' && fingerprint() !== s.test.tree) result = 'stale'
+  // Compute the current tree once, even when a run requires many checks.
+  let current
+  function outcome(test) {
+    if (!test) return 'pending'
+    if (test.status !== 'pass') return test.status
+    current ??= fingerprint()
+    return test.tree === current ? 'pass' : 'stale'
+  }
+  let result = s.stages.flat().includes('qa') ? outcome(s.test) : 'manual'
+  let checkResults
+  if (s.requiredChecks) {
+    checkResults = Object.fromEntries(s.requiredChecks.map(id => [id, outcome(Object.hasOwn(s.checks, id) && s.checks[id])]))
+    const results = Object.values(checkResults)
+    result = ['running', 'fail', 'stale', 'pending'].find(value => results.includes(value)) ?? 'pass'
+  }
   const next = result === 'stale' ? ['qa'] : firstOpen(s)
-  return {next, result, complete: !next.length && ['manual', 'pass'].includes(result)}
+  return {next, result, complete: !next.length && ['manual', 'pass'].includes(result),
+    ...(checkResults && {checkResults})}
 }
 
-export function reopen(s, role, reason) {
+export function reopen(s, role, reason, keepChecks = false) {
   const index = s.stages.findIndex(stage => stage.includes(role))
   if (index < 0 || (!s.notes[role] && !firstOpen(s).includes(role))) throw Error('Choose a current or completed role')
   const affected = s.stages.slice(index).flat()
   for (const id of affected) delete s.notes[id]
-  if (affected.includes('qa')) s.test = null
+  if (affected.includes('qa')) {
+    s.test = null
+    if (s.requiredChecks && !keepChecks) s.checks = {}
+  }
   s.rework = clean(reason, 'Reason')
 }
 
@@ -164,35 +202,49 @@ export function record(s, role, note) {
   const {next, result} = inspect(s)
   if (result === 'stale') throw Error('Files changed. Reopen the affected role or run check again.')
   if (!next.includes(role)) throw Error('Expected ' + (next.join(' or ') || 'no more roles'))
-  if (role === 'qa' && result !== 'pass') throw Error('Run a successful check on this tree before completing QA')
+  if (role === 'qa' && result !== 'pass') throw Error('All required checks must pass on this tree before completing QA')
   s.notes[role] = clean(note, 'Evidence')
 }
 
 export function check(s, args, label, persist) {
   if (!args.length || !args[0]) throw Error('Supply an explicit command after --')
   if (!firstOpen(s).includes('qa') && !s.notes.qa) throw Error('Only run check at or after QA')
-  const tree = fingerprint()
-  if (s.notes.qa) reopen(s, 'qa', 'A new check replaced the previous evidence. Review the result.')
-  s.test = {tree, label: clean(label, 'Check label', 100), time: new Date().toISOString(), status: 'running', exit: -1}
+  if (s.requiredChecks && !s.requiredChecks.includes(label)) {
+    throw Error('Choose --label from ' + s.requiredChecks.join(', '))
+  }
+  const test = {label: clean(label ?? 'local suite', 'Check label', 100), tree: fingerprint(),
+    time: new Date().toISOString(), status: 'running', exit: -1}
+  // A rerun invalidates QA and review decisions, but retains the other checks.
+  if (s.notes.qa) {
+    reopen(s, 'qa', 'A new check replaced the previous evidence. Review the result.', true)
+  }
+  if (s.requiredChecks) s.checks[label] = test
+  else s.test = test
   persist(s)
   const run = spawnSync(args[0], args.slice(1), {shell: false, stdio: 'inherit', timeout: 15 * 60 * 1000})
-  s.test.exit = run.status ?? -1
-  s.test.status = 'fail'
+  test.exit = run.status ?? -1
+  test.status = 'fail'
   try {
-    if (!run.error && run.status === 0 && fingerprint() === tree) s.test.status = 'pass'
+    if (!run.error && run.status === 0 && fingerprint() === test.tree) test.status = 'pass'
   } finally {
     // The command has ended even if the new tree cannot be fingerprinted.
     persist(s)
   }
   if (run.error) throw Error('Check could not finish (' + run.error.code + ')')
-  if (s.test.status !== 'pass') throw Error(run.status === 0 ? 'Files changed during the check. Rerun on a stable tree.' : 'Check failed, exit ' + s.test.exit)
+  if (test.status !== 'pass') throw Error(run.status === 0 ? 'Files changed during the check. Rerun on a stable tree.' : 'Check failed, exit ' + test.exit)
 }
 
-export function report(s, mode, role) {
-  const {next, complete, result} = inspect(s)
-  if (mode === 'json') return JSON.stringify({...s, next, complete, result}, null, 2)
+export function report(s, mode, role, summary = inspect(s)) {
+  const {next, complete, result, checkResults} = summary
+  if (mode === 'json') return JSON.stringify({...s, ...summary}, null, 2)
+  const completion = result === 'manual' ? 'manual evidence only' :
+    s.requiredChecks ? 'all required checks passed' : 'recorded check passed'
   const out = [route(s), 'Check · ' + result + (s.test ? ' · ' + s.test.label + ' · ' + s.test.tree.slice(0, 12) + ' · ' + s.test.time : ''),
-    complete ? 'Complete · ' + (result === 'manual' ? 'manual evidence only' : 'recorded check passed') : 'Next · ' + next.join(' + ')]
+    ...Object.entries(checkResults ?? {}).map(([id, status]) => {
+      const test = Object.hasOwn(s.checks, id) && s.checks[id]
+      return '  ' + id + ' · ' + status + (test ? ' · ' + test.tree.slice(0, 12) + ' · ' + test.time : '')
+    }),
+    complete ? 'Complete · ' + completion : 'Next · ' + next.join(' + ')]
   if (result === 'stale') out.push('Source changed. QA and later evidence are stale. Reopen affected work or rerun check.')
   if (mode === 'status') return out.join('\n')
   if (role && !next.includes(role)) throw Error('Role is not available in this stage')

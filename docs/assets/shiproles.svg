@@ -1,70 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="306" viewBox="0 0 1200 306" role="img" aria-labelledby="title description">
-  <title id="title">ShipRoles — Switch agents. Keep the proof.</title>
-  <desc id="description">One part of the ship workflow. The coder hands work to security, accessibility and performance reviewers. Their findings come together before documentation.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="324" viewBox="0 0 1100 324" role="img" aria-labelledby="title desc">
+  <title id="title">ShipRoles • CSV retry example</title>
+  <desc id="desc">Two checks pass on the initial fix. Editing the source makes both stale. A new syntax check passes but the retry test detects the ordering error.</desc>
   <defs>
-    <linearGradient id="back" x1="0" y1="0" x2="1" y2=".4">
-      <stop stop-color="#141829"/>
-      <stop offset="1" stop-color="#202146"/>
-    </linearGradient>
-    <linearGradient id="icon" x1="0" y1="0" x2=".85" y2="1">
-      <stop stop-color="#847afc"/>
-      <stop offset="1" stop-color="#4737ce"/>
-    </linearGradient>
-    <linearGradient id="flow" x1="0" x2="1" y1="0" y2="0">
-      <stop stop-color="#9c98ff"/>
-      <stop offset="1" stop-color="#96efcb"/>
-    </linearGradient>
-    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="1.2" fill="#9f9df6" opacity=".24"/>
-    </pattern>
-    <clipPath id="panel"><rect width="1200" height="306" rx="25"/></clipPath>
+    <linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#101426"/><stop offset="1" stop-color="#222046"/></linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#9997ff" opacity=".22"/></pattern>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif;fill:#fbfaff}
+      .small {font: bold 16px monospace;letter-spacing:1.5px;fill:#bbb7fa}
+      .label {font: 22px monospace;fill:#c5cde4}
+      .status {font:bold 21px monospace;text-anchor:end}
+      .pass {fill:#59edc5} .stale {fill:#ffcf77} .fail {fill:#ff998d}
+      .second,.third {opacity:0}
+      @media (prefers-reduced-motion:no-preference) {
+        .first {animation:one 12s infinite}
+        .second {animation:two 12s infinite}
+        .third {animation:three 12s infinite}
+        .bar {animation:progress 12s linear infinite; transform-origin:40px 0}
+      }
+      @keyframes one {0%,30%,100%{opacity:1} 32%,98%{opacity:0}}
+      @keyframes two {0%,31%,62%,100%{opacity:0} 33%,60%{opacity:1}}
+      @keyframes three {0%,61%,99%,100%{opacity:0} 63%,97%{opacity:1}}
+      @keyframes progress {from{transform:scaleX(0)} to{transform:scaleX(1)}}
+    </style>
   </defs>
-  <g clip-path="url(#panel)">
-    <rect width="1200" height="306" fill="url(#back)"/>
-    <rect x="557" width="643" height="306" fill="url(#dots)"/>
-    <g transform="translate(55 68)">
-      <rect width="81" height="81" rx="22" fill="url(#icon)" stroke="#a79cff" stroke-width="1.5"/>
-      <path d="M20 30h41L49 18M61 51H20l12 12" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-    <text x="158" y="137" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="bold" letter-spacing="-4">ShipRoles</text>
-    <text x="54" y="211" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#f0efff" letter-spacing="-.8">Switch agents. <tspan font-family="Georgia, 'Times New Roman', serif" font-size="37" font-style="italic" fill="#bbb5ff">Keep the proof.</tspan></text>
-    <g fill="none" stroke="url(#flow)" stroke-width="3">
-      <path d="M657 153C712 153 693 65 754 65H967C1026 65 1006 153 1064 153"/>
-      <path d="M657 153C712 153 693 241 754 241H967C1026 241 1006 153 1064 153"/>
-      <path d="M657 153h407" stroke="#adbcf6"/>
-    </g>
-    <g fill="#c0bcff">
-      <circle cx="705" cy="109" r="5"/><circle cx="705" cy="153" r="5"/><circle cx="705" cy="197" r="5"/>
-    </g>
-    <g fill="#a4efd1">
-      <circle cx="1016" cy="109" r="5"/><circle cx="1016" cy="153" r="5"/><circle cx="1016" cy="197" r="5"/>
-    </g>
-    <g fill="#292e52" stroke="#636795" stroke-width="1.6">
-      <rect x="747" y="36" width="226" height="58" rx="15"/>
-      <rect x="747" y="124" width="226" height="58" rx="15"/>
-      <rect x="747" y="212" width="226" height="58" rx="15"/>
-    </g>
-    <g fill="none" stroke="#bdbaff" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M783 52l11 4v9q0 7-11 13-11-6-11-13v-9z M778 65l4 4 6-8"/>
-      <circle cx="783" cy="144" r="3"/>
-      <path d="M771 149l12 3 12-3m-12 3v5m-7 9 7-9 7 9"/>
-      <path d="M771 248a13 13 0 1 1 24 0M783 244l7-10"/>
-      <circle cx="783" cy="244" r="2"/>
-    </g>
-    <g fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold">
-      <text x="810" y="73">Security</text>
-      <text x="810" y="161">Accessibility</text>
-      <text x="810" y="249">Performance</text>
-    </g>
-    <rect x="567" y="110" width="92" height="86" rx="22" fill="#5143bd" stroke="#b2a9ff" stroke-width="2"/>
-    <rect x="1062" y="110" width="92" height="86" rx="22" fill="#193d41" stroke="#92e4ca" stroke-width="2"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
-      <path d="M602 130l-10 10 10 10m22-20 10 10-10 10m-7-23-8 26" stroke="#fff"/>
-      <path d="M1097 126h15l8 8v20h-23z M1112 126v9h8m-17 6h10m-10 6h7" stroke="#abf6d9" stroke-width="2.6"/>
-    </g>
-    <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-size="20" font-weight="bold">
-      <text x="613" y="180" fill="#fff">Code</text>
-      <text x="1108" y="180" fill="#b3f6d9">Docs</text>
-    </g>
+  <rect width="1100" height="324" rx="24" fill="url(#bg)"/>
+  <rect x="8" y="8" width="530" height="308" fill="url(#grid)"/>
+  <text x="40" y="56" class="small">EXAMPLE RUN  /  CSV EXPORT</text>
+  <text x="39" y="120" font-weight="bold" font-size="44" letter-spacing="-1.6">Retry an export</text>
+  <text x="40" y="162" font-size="23" style="fill:#c5cde4">Keep the first row for each order.</text>
+  <rect x="40" y="265" width="437" height="4" rx="2" fill="#464968"/>
+  <rect class="bar" x="40" y="265" width="437" height="4" rx="2" fill="#9e94ff"/>
+  <rect x="538" y="34" width="526" height="256" rx="16" fill="#101528" stroke="#4d5179"/>
+  <text class="small" x="570" y="78">REQUIRED CHECKS</text>
+  <path d="M570 99H1032M570 215H1032" stroke="#353952"/>
+  <text class="label" x="570" y="143">syntax</text>
+  <text class="label" x="570" y="187">retry</text>
+  <g class="first">
+    <text x="40" y="231" font-size="24" font-weight="bold" class="pass">01  /  Fix verified</text>
+    <text x="1030" y="143" class="status pass">PASS</text>
+    <text x="1030" y="187" class="status pass">PASS</text>
+    <text x="570" y="260" class="label">[8, 2, 8] → [8, 2]</text>
+  </g>
+  <g class="second">
+    <text x="40" y="231" font-size="24" font-weight="bold" class="stale">02  /  A new edit sorts the IDs</text>
+    <text x="1030" y="143" class="status stale">STALE</text>
+    <text x="1030" y="187" class="status stale">STALE</text>
+    <text x="570" y="260" class="label">Rerun both checks.</text>
+  </g>
+  <g class="third">
+    <text x="40" y="231" font-size="24" font-weight="bold" class="fail">03  /  QA catches the regression</text>
+    <text x="1030" y="143" class="status pass">PASS</text>
+    <text x="1030" y="187" class="status fail">FAIL</text>
+    <text x="570" y="260" class="label">Expected [8, 2]. Got [2, 8].</text>
   </g>
 </svg>

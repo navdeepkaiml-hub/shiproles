@@ -33,7 +33,29 @@ node "$cli" done reviewer "Reviewed first-row behavior and confirmed stable orde
 node "$cli" verify
 ```
 
-If QA fails or the reviewer finds a blocker, run `node "$cli" reopen coder "Describe the failing case"`. Reopening clears the entire selected stage including peers, plus later decisions. It clears the check if QA is affected. Record the new evidence and retest. Repeating `check` after QA also clears QA and downstream decisions. Run your full required suite in one command, since the most recent check replaces earlier results.
+If QA fails or the reviewer finds a blocker, run `node "$cli" reopen coder "Describe the failing case"`. Reopening clears the entire selected stage including peers, plus later decisions. It clears the check if QA is affected. Record the new evidence and retest. Repeating `check` after QA also clears QA and downstream decisions. By default the most recent check replaces earlier results. Use one command for the full suite, or choose separate named checks at the start.
+
+## Require several checks
+
+Suppose a syntax check succeeds but a retry test still fails. Both results matter to the next owner. With 0.2.0, declare the names when you plan or start a run. Only workflows with QA accept this option.
+
+```sh
+node "$cli" start fix "Keep the first CSV row for each order ID" --id csv --require syntax,retry
+# Reproduce and fix the bug. Record both roles with done and --id csv.
+# At QA, use your actual paths and trusted commands.
+node "$cli" check --id csv --label syntax -- node --check export.mjs
+node "$cli" handoff --id csv
+node "$cli" check --id csv --label retry -- node --test test/export.test.mjs
+node "$cli" status --id csv
+# Record QA and review after observing the results.
+node "$cli" verify --id csv --json
+```
+
+- Choose 1–16 unique names, each starting with a lowercase letter and containing up to 32 lowercase letters, digits or hyphens. Supply one comma-separated list. Names are labels only. ShipRoles never looks up a command by name.
+- Run checks in any order. Each label keeps its most recent attempt. A failed or missing check blocks QA even when another check passed. A pass from a different source snapshot shows as stale. Rerun every stale check on the current tree.
+- Rerunning a check after QA clears the QA note and later decisions. Results for other labels remain visible. Explicitly reopening QA or an earlier role clears every check.
+- `verify --json` reports `next`, `result`, `complete` and, for named checks, `checkResults`. It omits goals, notes and command details. Use non-sensitive names. For mixed results, the summary prioritizes running, failed, stale and pending checks in that order. Only a full set of current passes allows QA to sign off.
+- `status --json` includes private notes and the recorded evidence. Named runs store each attempt in `checks` and leave `test` null. Single-check runs keep the original `test` field. A stored pass can be stale, so use the computed results to decide what to rerun.
 
 ## What the commands guarantee
 
@@ -51,7 +73,7 @@ If QA fails or the reviewer finds a blocker, run `node "$cli" reopen coder "Desc
 
 `--add security,privacy` inserts additional specialists before QA or the final release decision. It keeps existing roles in place. `--style ponytail,humanizer,caveman` applies editing or communication preferences across the workflow.
 
-**Evidence limits.** A pass is a local record of one command exiting zero with the same observable inputs. The label, timestamp, exit status and source fingerprint are recorded. The program arguments and terminal output are not saved automatically. Notes are user supplied. ShipRoles cannot judge whether a test is relevant, prove a second agent participated or prevent manual state edits. Research and launch workflows use manual evidence only. Never use this local state as the only release gate.
+**Evidence limits.** Each pass is a local record of one command exiting zero with the same observable inputs. The label, timestamp, exit status and source fingerprint are recorded. The program arguments and terminal output are not saved automatically. Notes are user supplied. ShipRoles cannot judge whether a test is relevant, prove a second agent participated or prevent manual state edits. Research and launch workflows use manual evidence only. Never use this local state as the only release gate.
 
 Snapshots include regular tracked and non-ignored untracked files, modes and symbolic link targets, excluding the root ledger. An ignored dependency or the contents behind a link can change independently. Submodules, non-UTF-8 paths, files over 64 MiB and trees over 512 MiB are unsupported in this version. For these projects use `plan` and your CI. Use a direct executable such as `node` in environments where package manager commands are shell scripts.
 

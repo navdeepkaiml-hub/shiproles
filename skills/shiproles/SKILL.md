@@ -23,9 +23,9 @@ Give each worker the goal, acceptance cases, relevant files, a single responsibi
 With Node available, use the bundled [CLI](scripts/shiproles.mjs) from the target project's Git root. Resolve the script relative to this skill directory. Below, replace `<cli>` with the quoted absolute path to that script. Supply literal arguments and never interpolate untrusted strings into shell commands.
 
 - Preview with `node <cli> plan fix "Describe the observed regression"`.
-- Start only when the user wants tracked work and local writes are in scope. Run `node <cli> start fix "Describe the observed regression"`. Add `--id name` to every run command to keep several tasks separate.
+- Start only when the user wants tracked work and local writes are in scope. Run `node <cli> start fix "Describe the observed regression"`. For multiple required checks, agree on names up front and add `--require syntax,retry` at start. Add `--id name` to every run command to keep several tasks separate.
 - Use `node <cli> next`, then `node <cli> done diagnostician "Observed behavior and reproduction"` with actual evidence. Repeat for the next assignment.
-- At QA, choose a trusted, project-appropriate test command. For example, in a reviewed Node project use `node <cli> check -- node --test`. Check runs real code with the caller's permissions. Never use a placeholder passing command.
+- At QA, choose a trusted, project-appropriate test command. For example, in a reviewed Node project use `node <cli> check -- node --test`. If the run requires named checks, use `node <cli> check --label syntax -- node --check export.mjs` with your real name and command. Repeat for each required name and confirm every result is current. Check runs real code with the caller's permissions. Never use a placeholder passing command.
 - If a test fails or a reviewer finds a blocker, report it and reopen the owning stage with `node <cli> reopen coder "Specific failure"`. Retest after edits. Complete QA only with observed results.
 - Use `node <cli> handoff` when switching tools. Review output for private data before sharing. Use `node <cli> verify` to check recorded progress. Read the evidence yourself. A zero exit alone cannot establish correctness.
 

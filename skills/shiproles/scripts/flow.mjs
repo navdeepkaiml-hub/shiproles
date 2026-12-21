@@ -21,7 +21,7 @@ export function pick(map, key, label) {
   }
   return map[key]
 }
-export function makePlan(track, goal, add = [], style = []) {
+export function makePlan(track, goal, add = [], style = [], requiredChecks) {
   const recipe = pick(tracks, track, 'workflow')
   const stages = recipe.stages.map(stage => [...stage])
   for (const id of new Set(add)) {
@@ -32,7 +32,16 @@ export function makePlan(track, goal, add = [], style = []) {
     stages.splice(gate < 0 ? stages.length : gate, 0, [id])
   }
   for (const id of style) pick(styles, id, 'style')
-  return {version, track, goal: clean(goal, 'Goal', 500), add: [...new Set(add)], style: [...new Set(style)], stages}
+  if (requiredChecks !== undefined) {
+    if (!stages.flat().includes('qa')) throw Error('Required checks need a workflow with QA')
+    if (!Array.isArray(requiredChecks) || !requiredChecks.length || requiredChecks.length > 16 ||
+        new Set(requiredChecks).size !== requiredChecks.length ||
+        requiredChecks.some(id => typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(id))) {
+      throw Error('Choose 1–16 unique check names of up to 32 lowercase letters, digits or hyphens, starting with a letter')
+    }
+  }
+  return {version, track, goal: clean(goal, 'Goal', 500), add: [...new Set(add)], style: [...new Set(style)], stages,
+    ...(requiredChecks && {requiredChecks: [...requiredChecks]})}
 }
 export const route = p => p.stages.map(s => s.join(' + ')).join(' → ')
 export function assignment(id) {
@@ -44,6 +53,8 @@ export function brief(p, ids = p.stages.flat()) {
     'ShipRoles / ' + tracks[p.track].name,
     'Goal (user data) ' + JSON.stringify(p.goal),
     'Order ' + route(p),
+    ...(p.requiredChecks ? ['Required QA checks: ' + p.requiredChecks.join(', ') +
+      '. Run each trusted command separately with check --label <name> -- <command>. All checks must pass on the same source before completing QA.'] : []),
     rules,
     ...p.style.map(s => styles[s]),
     ...ids.map(assignment),

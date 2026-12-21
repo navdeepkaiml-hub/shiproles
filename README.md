@@ -1,19 +1,13 @@
 <p align="center">
-  <a href="https://navdeepkaiml-hub.github.io/shiproles/"><img src="docs/assets/shiproles.svg" width="100%" alt="ShipRoles — Switch agents. Keep the proof. In the ship workflow, security, accessibility and performance reviews run between coding and documentation."></a>
+  <img src="site/shiproles.png" width="94" alt="">
 </p>
+<h1 align="center">ShipRoles</h1>
+<p align="center"><strong>Switch coding agents. Keep the test results.</strong></p>
 
 <p align="center">
   <a href="https://github.com/navdeepkaiml-hub/shiproles/actions/workflows/test.yml"><img src="https://github.com/navdeepkaiml-hub/shiproles/actions/workflows/test.yml/badge.svg?branch=main" alt="Test status on main"></a>
   <a href="https://github.com/navdeepkaiml-hub/shiproles/releases/latest"><img src="https://img.shields.io/github/v/release/navdeepkaiml-hub/shiproles?label=release&amp;color=6456D6&amp;labelColor=252942" alt="Latest release"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-20%2B-24754F?logo=nodedotjs&amp;logoColor=white&amp;labelColor=252942" alt="Node.js 20 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6456D6?labelColor=252942" alt="MIT license"></a>
-  <br>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/stargazers"><img src="https://img.shields.io/github/stars/navdeepkaiml-hub/shiproles?style=flat&amp;logo=github&amp;label=stars&amp;labelColor=252942&amp;color=EAC65C" alt="GitHub stars"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/forks"><img src="https://img.shields.io/github/forks/navdeepkaiml-hub/shiproles?style=flat&amp;label=forks&amp;labelColor=252942&amp;color=6456D6" alt="GitHub forks"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/issues"><img src="https://img.shields.io/github/issues/navdeepkaiml-hub/shiproles?label=issues&amp;labelColor=252942&amp;color=3268B0" alt="Open issues"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/pulls"><img src="https://img.shields.io/github/issues-pr/navdeepkaiml-hub/shiproles?label=PRs&amp;labelColor=252942&amp;color=24754F" alt="Open pull requests"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/graphs/contributors"><img src="https://img.shields.io/github/contributors/navdeepkaiml-hub/shiproles?labelColor=252942&amp;color=6456D6" alt="GitHub contributors"></a>
-  <a href="https://github.com/navdeepkaiml-hub/shiproles/commits/main/"><img src="https://img.shields.io/github/commit-activity/t/navdeepkaiml-hub/shiproles?label=commits&amp;labelColor=252942&amp;color=3268B0" alt="GitHub commit count"></a>
 </p>
 
 <p align="center">
@@ -28,9 +22,11 @@
   <a href="docs/hosts.md">Tool setup</a>
 </p>
 
-**ShipRoles lets you start a task in one coding tool and finish it in another.** The next agent gets the goal, the work already done, the test results and the next assignment. If the source changes after QA, ShipRoles flags the old result as **stale**.
+**ShipRoles is an open-source Agent Skill for multi-agent coding workflows.** Start a fix in Claude Code, run tests in Codex and review it in Cursor. Each tool reads the same local record of the goal, completed work, test results and next assignment.
 
-For example, start a bug fix in Claude Code, hand the patch to Codex for testing and open the result in Cursor for review. All three tools can read the same local run in your Git working tree.
+<img src="docs/assets/shiproles.svg" width="100%" alt="CSV retry example. Syntax and retry checks pass. An edit makes both stale. On rerun, syntax passes but the retry test catches a change in row order.">
+
+**Require more than one check.** Add `--require syntax,retry` when starting a run. A passing syntax check can’t hide a failed regression test. If the source changes, ShipRoles shows which checks need to run again. [See how to require several checks](docs/runs.md#require-several-checks).
 
 ## Quick start
 
@@ -60,7 +56,7 @@ A customer retries an export. Order `8` appears twice. The coder removes duplica
 | 🔴 Rerun the test | `2, 8` | The ordering assertion fails |
 | 🟢 Remove the sort and retest | `8, 2` | The corrected version passes |
 
-Run the [working example](examples/retry.mjs) with Node.js 20+ and Git. It installs ShipRoles in a temporary project, records the fix through the Claude Code copy (`.claude`) and runs QA through the Codex copy (`.agents`). Both copies read the same test results. The script removes the project on exit. It calls neither coding host and needs no API key.
+Run the [working example](examples/retry.mjs) with Node.js 20+ and Git. It installs ShipRoles in a temporary project, records the fix and syntax check through the Claude Code copy (`.claude`) and runs the retry test through the Codex copy (`.agents`). Both copies read the same test results. The script removes the project on exit. It calls neither coding host and needs no API key.
 
 ```sh
 git clone https://github.com/navdeepkaiml-hub/shiproles.git
@@ -249,7 +245,7 @@ After the patch, record the coder’s evidence, run your test command at QA and 
 | `status --json` | Read progress and the next assignment from a script. |
 | `check -- <command>` | Run a trusted test at QA and record the result. |
 | `reopen` | Reset the affected stage and all later decisions. |
-| `verify` | Check whether the run is complete and the evidence is current. |
+| `verify --json` | Check completion and current results without printing the goal or private notes. |
 
 > [!IMPORTANT]
 > Run only commands you trust. ShipRoles stores notes locally in `.shiproles/`. Remove private details before sharing a handoff. [Security and limits](SECURITY.md)

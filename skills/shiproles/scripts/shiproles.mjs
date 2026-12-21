@@ -19,17 +19,17 @@ const help = `ShipRoles ${version} · Node 20+
   shiproles reopen <role> "<reason>"       Reset a stage and later stages
   shiproles status [--json]                Show progress
   shiproles handoff                        Print a portable Markdown summary
-  shiproles verify                         Exit 1 unless complete and current
+  shiproles verify [--json]                Exit 1 unless complete and current
 
-Plan or start: --add security,privacy --style ponytail,caveman
+Plan or start: --require lint,unit --add security,privacy --style ponytail,caveman
 Install or remove: --agents <workflow|role,role|all> --dry-run
 Targets: ${Object.keys(targets).join(', ')} (comma separated)
 Runs: --id <name> defaults to main. Plan also takes --json.`
 
 const options = {
-  list: [], role: [], doctor: ['agents'], plan: ['add','style','json'], install: ['agents','dry-run'], remove: ['agents','dry-run'],
-  start: ['id','add','style'], next: ['id'], done: ['id'], check: ['id','label'], reopen: ['id'],
-  status: ['id','json'], handoff: ['id'], verify: ['id']
+  list: [], role: [], doctor: ['agents'], plan: ['add','style','json','require'], install: ['agents','dry-run'], remove: ['agents','dry-run'],
+  start: ['id','add','style','require'], next: ['id'], done: ['id'], check: ['id','label'], reopen: ['id'],
+  status: ['id','json'], handoff: ['id'], verify: ['id','json']
 }
 function split(s) {
   if (s === undefined) return []
@@ -46,7 +46,10 @@ function main([cmd, ...args]) {
   const command = cmd === 'check' ? args.splice(marker).slice(1) : []
   const schema = Object.fromEntries(options[cmd].map(key =>
     [key, {type: ['json','dry-run'].includes(key) ? 'boolean' : 'string'}]))
-  const {values: flags, positionals: pos} = parseArgs({args, options: schema, allowPositionals: true})
+  const {values: flags, positionals: pos, tokens} = parseArgs({args, options: schema, allowPositionals: true, tokens: true})
+  for (const name of ['require','label']) {
+    if (tokens.filter(t => t.kind === 'option' && t.name === name).length > 1) throw Error('Use --' + name + ' only once')
+  }
   const count = {role: 1, doctor: 1, plan: 2, install: 1, remove: 1, start: 2, done: 2, reopen: 2}[cmd] ?? 0
   if (cmd === 'next' ? pos.length > 1 : pos.length !== count) throw Error('Wrong number of arguments. See shiproles --help')
   const [a, b] = pos
@@ -64,15 +67,23 @@ function main([cmd, ...args]) {
     }
     return install(split(a), flags.agents, {remove: cmd === 'remove', dryRun: flags['dry-run']})
   }
-  const plan = ['plan','start'].includes(cmd) ? makePlan(a, b, split(flags.add), split(flags.style)) : null
+  const plan = ['plan','start'].includes(cmd) ? makePlan(a, b, split(flags.add), split(flags.style),
+    flags.require === undefined ? undefined : split(flags.require)) : null
   if (cmd === 'plan') return flags.json ? JSON.stringify(plan, null, 2) : brief(plan)
   return session(flags.id ?? 'main', cmd, (s, save) => {
     switch (cmd) {
-      case 'start': s = {...plan, notes: {}, rework: null, test: null}; save(s); break
+      case 'start':
+        s = {...plan, notes: {}, rework: null, test: null, ...(plan.requiredChecks && {checks: {}})}
+        save(s)
+        break
       case 'done': record(s, a, b); save(s); break
       case 'reopen': reopen(s, a, b); save(s); break
-      case 'check': check(s, command, flags.label ?? 'local suite', save); break
-      case 'verify': if (!inspect(s).complete) process.exitCode = 1; break
+      case 'check': check(s, command, flags.label, save); break
+      case 'verify': {
+        const summary = inspect(s)
+        if (!summary.complete) process.exitCode = 1
+        return flags.json ? JSON.stringify(summary, null, 2) : report(s, 'status', undefined, summary)
+      }
       case 'next': case 'handoff': return report(s, cmd, a)
     }
     return report(s, flags.json ? 'json' : 'status')
